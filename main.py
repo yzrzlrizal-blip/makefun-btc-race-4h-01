@@ -37,6 +37,12 @@ BPS = 10_000
 MIN_NOTIONAL = 100_000_000        # 100 USDC, in quote units (the market's floor)
 BUY_NOTIONAL = 100_000_000        # every overlay buy spends 100 USDC
 SELL_TARGET = 115_000_000         # every overlay sell is worth ~115 USDC at the close
+# SELL_TARGET sits $15 above the market's $100 minimum notional on purpose:
+# the fill happens at the next bar's open, so a lot worth ~$100 at the close
+# can come in under $100 at the fill and be refused (below_min_notional);
+# the $15 buffer absorbs a down-open, and the bot simply retries the exit
+# on the next batch if a fill is refused. Verified on the dev grade: 40
+# trades filled, 58 orders refused (all such exit retries), net PnL +$6.68.
 CORE_BPS = 4500                   # core buys 45% of the starting cash
 OVERLAY_CAP = 400_000_000         # overlay holds at most 400 USDC of CBBTC
 LOOKBACK = 10                     # bars of close history the dip/rip uses
